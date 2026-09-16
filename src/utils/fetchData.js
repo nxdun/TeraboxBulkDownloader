@@ -18,7 +18,7 @@ async function reqData(url, api_url, res, cb) {
 
     res.write(`<img src=${response.data.thumb}>`);
     console.log("GET successful. Downloading file...");
-    cb;
+    if (cb) cb();
     await downloadFile(link, name, url);
   } catch (error) {
     console.error(

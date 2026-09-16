@@ -38,6 +38,35 @@ class DataRequest {
         });
     }
 
+    async makeBackupRequest(url) {
+        const options = {
+            hostname: this.backupApiUrl,
+            path: `/api?data=${url}`,
+            method: 'GET',
+        };
+
+        return new Promise((resolve, reject) => {
+            const req = https.request(options, res => {
+                let data = '';
+
+                res.on('data', chunk => {
+                    data += chunk;
+                });
+
+                res.on('end', () => {
+                    const response = JSON.parse(data);
+                    resolve(response);
+                });
+            });
+
+            req.on('error', error => {
+                reject(error);
+            });
+
+            req.end();
+        });
+    }
+
     async fetchData(url, res) {
         try {
             console.log(`GET: https://${this.apiUrl}/api?data=${url}`);
@@ -67,7 +96,7 @@ class DataRequest {
 
             try {
                 console.log(`Retrying request with backup API: ${this.backupApiUrl}`);
-                const response = await this.makeRequest(url);
+                const response = await this.makeBackupRequest(url);
 
                 console.log(`RESPONSE: (file_name) ${response.file_name}`);
                 const link = response.direct_link;

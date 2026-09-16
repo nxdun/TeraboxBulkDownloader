@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 require("dotenv").config();
 const readline = require("readline");
-let bool = true;
+
 // Function to download a file using a direct link
 async function downloadFile(url, outputPath) {
     const writer = fs.createWriteStream(outputPath);
@@ -62,6 +62,7 @@ async function downloadFile(url, outputPath) {
 }
 
 const letDownload = (directLink, fileName, u) => {
+    let retried = false;
     const outputFilePath = path.join(__dirname, "..", "..", "downloads", fileName);
     console.log(">>Downloading file to: ", outputFilePath);
 
@@ -89,9 +90,9 @@ const letDownload = (directLink, fileName, u) => {
 
             //recall the function for 1 retry
 
-            if (bool) {
+            if (!retried) {
                 letDownload(directLink, `re${fileName}` , u);
-                bool = false;
+                retried = true;
             }
         });
 };

@@ -1,21 +1,30 @@
 {
   "name": "teraboxbulkdownloader",
-  "version": "1.0.0",
-  "description": "",
-  "main": "server.js",
+  "version": "1.1.0",
+  "description": "Self-hosted Terabox bulk download API with ZIP archiving and FTP transfer",
+  "main": "src/server.js",
   "scripts": {
-    "start": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nxdun/TeraboxBulkDownloader.git"
   },
   "keywords": [
-    "nadu_dev",
     "terabox",
-    "download",
-    "free"
+    "downloader",
+    "bulk-download",
+    "download-manager",
+    "express",
+    "api",
+    "self-hosted",
+    "ftp",
+    "archiver"
   ],
   "author": "Nadu_dev",
   "license": "MIT",
@@ -26,7 +35,6 @@
   "dependencies": {
     "archiver": "^7.0.1",
     "axios": "^1.6.8",
-    "body-parser": "^1.20.2",
     "dotenv": "^16.4.5",
     "express": "^4.19.2"
   },

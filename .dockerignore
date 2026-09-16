@@ -1,0 +1,12 @@
+node_modules
+.git
+.github
+downloads/*.*
+*.zip
+.env
+*.log
+.gitignore
+README.md
+CONTRIBUTING.md
+CHANGELOG.md
+LICENSE
