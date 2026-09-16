@@ -1,0 +1,11 @@
+services:
+  tbx:
+    container_name: tbx-downloader
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./downloads:/app/downloads
+    env_file:
+      - .env
+    restart: unless-stopped

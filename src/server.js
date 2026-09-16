@@ -1,8 +1,8 @@
 //simple express server
 const express = require("express");
+const axios = require("axios");
 const app = express();
-const port = 3000;
-const bp = require("body-parser");
+const port = process.env.PORT || 3000;
 const reqData = require("./utils/fetchData");
 const path = require("path");
 require("dotenv").config();
@@ -12,7 +12,7 @@ const clearZips = require("./utils/clearZips");
 const emitter = require("events").EventEmitter.defaultMaxListeners = 20;
 const DataRequest = require('./utils/fetchDatav2');
 
-app.use(bp.json());
+app.use(express.json());
 app.get("/", async (req, res) => {
   res.write(`
   <!DOCTYPE html>
@@ -40,7 +40,6 @@ app.get("/", async (req, res) => {
 
 app.get("/u", async (req, res) => {
   console.log("link fetch request recived");
-  const axios = require("axios");
   let teraboxLink = req.query.url;
   //if url is not provided
   if (!teraboxLink) {
@@ -57,13 +56,14 @@ app.get("/u", async (req, res) => {
 
     const responses = await Promise.all(promises);
     
+    //clear previous file content in url.txt
+    fs.writeFile(`url.txt`, "", (err) => {
+      if (err) throw err;
+    });
+
     responses.forEach((response) => {
       let counter = 0;
       console.log("fetched\t>",response.data.file_name);
-      //clear previous file content in url.txt
-      fs.writeFile(`url.txt`, "", (err) => {
-        if (err) throw err;
-      });
       
       //write all responses to a text file
       fs.appendFile(`url.txt`, `${response.data.direct_link}\n`, (err) => {
@@ -80,17 +80,11 @@ app.get("/u", async (req, res) => {
 
 //check server is alive
 app.get("/ping", async (req, res) => {
-    let eventLoopIsEmpty = true;
-
-    // Check if the event loop is empty using setImmediate
-    await new Promise(resolve => setImmediate(resolve));
-    eventLoopIsEmpty = false;
-
-    const serverStatus = {
-        server: 'Express Server',
-        status: eventLoopIsEmpty ? 'Idle' : 'Busy'
-    };
-    res.json(serverStatus);
+    res.json({
+        server: 'TbX - Terabox Download API',
+        status: 'OK',
+        uptime: process.uptime()
+    });
 });
 
 app.get("/download", async (req, res) => {
@@ -137,6 +131,10 @@ app.get("/deldown", async (req, res) => {
 });
 
 app.get("/multi", async (req, res) => {
+  if (!req.query.url) {
+    res.send("Please provide a url");
+    return;
+  }
   let teraboxLinks = req.query.url.split(",");
   let counter = 0;
   res.write(`
@@ -158,15 +156,9 @@ app.get("/multi", async (req, res) => {
       //set headers
       res.header("Content-Type", "text/html");
       res.write(`</body></html>`);
-      res.send();
       res.end();
   }
 };
-
-  if (!teraboxLinks) {
-    res.send("Please provide a url");
-    return;
-  }
 
   console.log("teraboxLink : ", teraboxLinks);
   let apis = [process.env.API1, process.env.API2];
@@ -185,7 +177,7 @@ app.get("/multi", async (req, res) => {
 });
 
 app.get("*", async (req, res) => {
-  res.send("wtf are you doing");
+  res.status(404).json({ error: 'Not found', message: 'The requested endpoint does not exist' });
 });
 
 app.listen(port, () => {
